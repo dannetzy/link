@@ -1,8 +1,10 @@
+
 const fs = require("fs");
 const path = require("path");
 
 const links = require("./links.json");
 const outputDir = path.join(__dirname, "../");
+const manifestPath = path.join(__dirname, ".generated-files.json");
 
 for (const [slug, url] of Object.entries(links)) {
   if (!/^[a-z0-9-]+$/.test(slug)) {
@@ -14,8 +16,31 @@ for (const [slug, url] of Object.entries(links)) {
   if (!["http:", "https:"].includes(destination.protocol)) {
     throw new Error(`Invalid URL protocol: ${url}`);
   }
+}
+
+let previousDirs = [];
+
+if (fs.existsSync(manifestPath)) {
+  previousDirs = JSON.parse(fs.readFileSync(manifestPath, "utf8"));
+}
+
+for (const slug of previousDirs) {
+  if (!/^[a-z0-9-]+$/.test(slug)) continue;
 
   const dir = path.join(outputDir, slug);
+  const marker = path.join(dir, ".generated");
+
+  if (fs.existsSync(marker)) {
+    fs.rmSync(dir, { recursive: true, force: true });
+    console.log(`Removed /${slug}/`);
+  }
+}
+
+const generatedDirs = [];
+
+for (const [slug, url] of Object.entries(links)) {
+  const dir = path.join(outputDir, slug);
+
   fs.mkdirSync(dir, { recursive: true });
 
   const html = `<!DOCTYPE html>
@@ -33,5 +58,14 @@ for (const [slug, url] of Object.entries(links)) {
 </html>`;
 
   fs.writeFileSync(path.join(dir, "index.html"), html);
-  console.log(`Generated /go/${slug}/`);
+  fs.writeFileSync(path.join(dir, ".generated"), "");
+
+  generatedDirs.push(slug);
+
+  console.log(`Generated /${slug}/`);
 }
+
+fs.writeFileSync(
+  manifestPath,
+  JSON.stringify(generatedDirs, null, 2) + "\n"
+);
