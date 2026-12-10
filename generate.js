@@ -9,8 +9,8 @@ const links = fs.readFileSync("./links.dat", "utf8")
     const [slug, url, desc] = line.split("|").map(x => x.trim());
     return { slug, url, desc };
   });
-const outputDir = path.join(__dirname);
-const manifestPath = path.join(__dirname, "generated-files.json");
+const outputDir = path.join(__dirname, "/_dist");
+const index = path.join(outputDir, 'index.html');
 
 for (const { slug, url } of links) {
   if (!/^[a-z0-9-]+$/.test(slug)) {
@@ -24,25 +24,8 @@ for (const { slug, url } of links) {
   }
 }
 
-let previousDirs = [];
-
-if (fs.existsSync(manifestPath)) {
-  previousDirs = JSON.parse(fs.readFileSync(manifestPath, "utf8"));
-}
-
-for (const slug of previousDirs) {
-  if (!/^[a-z0-9-]+$/.test(slug)) continue;
-
-  const dir = path.join(outputDir, slug);
-  const marker = path.join(dir, ".generated");
-
-  if (fs.existsSync(marker)) {
-    fs.rmSync(dir, { recursive: true, force: true });
-    console.log(`Removed /${slug}/`);
-  }
-}
-
 const generatedDirs = [];
+let generatedListHTML = "";
 
 for (const { slug, url, desc } of links) {
   const dir = path.join(outputDir, slug);
@@ -64,14 +47,55 @@ for (const { slug, url, desc } of links) {
 </html>`;
 
   fs.writeFileSync(path.join(dir, "index.html"), html);
-  fs.writeFileSync(path.join(dir, ".generated"), "");
 
   generatedDirs.push(slug);
 
   console.log(`Generated /${slug}/`);
+
+  //dynamic landing page urls (made by me)
+  generatedListHTML += `<li><a href="/${slug}">${url}</a>: ${desc}\n`;
 }
 
-fs.writeFileSync(
-  manifestPath,
-  JSON.stringify(generatedDirs, null, 2) + "\n"
-);
+//fuck it bro even the index.html is generated 
+const indexHTML = `
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Redirects</title>
+    <style>
+        body {
+            font-family: "Segoe UI", sans-serif;
+        }
+
+        main, footer {
+            max-width: 1024px;
+            margin: 0 auto;
+        }
+
+        footer {
+            border-top: 1px solid black;
+            text-align: center;
+            padding-top: 4px;
+        }
+    </style>
+</head>
+<body>
+    <main>
+        <h1><a href="https://github.com/dannetzy/link">dannetzy/link</a></h1>
+        <p>Repo ini isinya link redirect/shortener.</p>
+        <p>List link:</p>
+        <!-- dynamic here -->
+        <ul>
+          ${generatedListHTML}
+        </ul?
+    </main>
+    <footer>
+        <a href="https://danne.my.id">danne.my.id</a>
+    </footer>
+</body>
+</html>
+`
+
+fs.writeFileSync(index, indexHTML);
