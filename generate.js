@@ -6,13 +6,13 @@ const links = fs.readFileSync("./links.dat", "utf8")
   .split(/\r?\n/)
   .filter(line => line.trim() && !line.trim().startsWith("#"))
   .map(line => {
-    const [url, slug, desc] = line.split("|").map(x => x.trim());
-    return { url, slug, desc };
+    const [slug, url, desc] = line.split("|").map(x => x.trim());
+    return { slug, url, desc };
   });
 const outputDir = path.join(__dirname);
 const manifestPath = path.join(__dirname, "generated-files.json");
 
-for (const { url, slug } of links) {
+for (const { slug, url } of links) {
   if (!/^[a-z0-9-]+$/.test(slug)) {
     throw new Error(`Invalid redirect slug: ${slug}`);
   }
@@ -44,7 +44,7 @@ for (const slug of previousDirs) {
 
 const generatedDirs = [];
 
-for (const { url, slug, desc } of links) {
+for (const { slug, url, desc } of links) {
   const dir = path.join(outputDir, slug);
 
   fs.mkdirSync(dir, { recursive: true });
