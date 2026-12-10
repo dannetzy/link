@@ -4,7 +4,7 @@ const path = require("path");
 
 const links = require("./links.json");
 const outputDir = path.join(__dirname, "../");
-const manifestPath = path.join(__dirname, ".generated-files.json");
+const manifestPath = path.join(__dirname, "generated-files.json");
 
 for (const [slug, url] of Object.entries(links)) {
   if (!/^[a-z0-9-]+$/.test(slug)) {
