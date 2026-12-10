@@ -24,7 +24,6 @@ for (const { slug, url } of links) {
   }
 }
 
-const generatedDirs = [];
 let generatedListHTML = "";
 
 for (const { slug, url, desc } of links) {
@@ -48,15 +47,12 @@ for (const { slug, url, desc } of links) {
 
   fs.writeFileSync(path.join(dir, "index.html"), html);
 
-  generatedDirs.push(slug);
-
   console.log(`Generated /${slug}/`);
 
   //dynamic landing page urls (made by me)
-  generatedListHTML += `<li><a href="/${slug}">${url}</a>: ${desc}\n`;
+  generatedListHTML += `<li><a href="/link/${slug}">danne.my.id/link/${slug}</a>: ${desc}\n`;
 }
 
-//fuck it bro even the index.html is generated 
 const indexHTML = `
 <!DOCTYPE html>
 <html lang="en">
@@ -67,11 +63,14 @@ const indexHTML = `
     <style>
         body {
             font-family: "Segoe UI", sans-serif;
+            background: white;
         }
 
-        main, footer {
+        @media (min-width: 1024px) {
+          main, footer {
             max-width: 1024px;
             margin: 0 auto;
+          }
         }
 
         footer {
@@ -84,12 +83,12 @@ const indexHTML = `
 <body>
     <main>
         <h1><a href="https://github.com/dannetzy/link">dannetzy/link</a></h1>
-        <p>Repo ini isinya link redirect/shortener.</p>
+        <p>Repositori ini isinya link redirect/shortener.</p>
         <p>List link:</p>
         <!-- dynamic here -->
         <ul>
           ${generatedListHTML}
-        </ul?
+        </ul>
     </main>
     <footer>
         <a href="https://danne.my.id">danne.my.id</a>
