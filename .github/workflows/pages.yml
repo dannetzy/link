@@ -30,7 +30,7 @@ jobs:
           node-version: 22
 
       - name: Generate redirect pages
-        run: node scripts/generate.js
+        run: node generate.js
 
       - name: Configure Pages
         uses: actions/configure-pages@v5
@@ -42,7 +42,8 @@ jobs:
           rsync -av \
             --exclude='.git/' \
             --exclude='.github/' \
-            --exclude='scripts/' \
+            --exclude='generate.js' \
+            --exclude='links.json' \
             --exclude='node_modules/' \
             --exclude='_site/' \
             --exclude='package*.json' \

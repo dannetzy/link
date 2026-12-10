@@ -3,7 +3,7 @@ const fs = require("fs");
 const path = require("path");
 
 const links = require("./links.json");
-const outputDir = path.join(__dirname, "../");
+const outputDir = path.join(__dirname);
 const manifestPath = path.join(__dirname, "generated-files.json");
 
 for (const [slug, url] of Object.entries(links)) {
