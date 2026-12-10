@@ -2,11 +2,17 @@
 const fs = require("fs");
 const path = require("path");
 
-const links = require("./links.json");
+const links = fs.readFileSync("./links.dat", "utf8")
+  .split(/\r?\n/)
+  .filter(line => line.trim() && !line.trim().startsWith("#"))
+  .map(line => {
+    const [url, slug, desc] = line.split("|").map(x => x.trim());
+    return { url, slug, desc };
+  });
 const outputDir = path.join(__dirname);
 const manifestPath = path.join(__dirname, "generated-files.json");
 
-for (const [slug, url] of Object.entries(links)) {
+for (const { url, slug } of links) {
   if (!/^[a-z0-9-]+$/.test(slug)) {
     throw new Error(`Invalid redirect slug: ${slug}`);
   }
@@ -38,7 +44,7 @@ for (const slug of previousDirs) {
 
 const generatedDirs = [];
 
-for (const [slug, url] of Object.entries(links)) {
+for (const { url, slug, desc } of links) {
   const dir = path.join(outputDir, slug);
 
   fs.mkdirSync(dir, { recursive: true });
@@ -49,7 +55,7 @@ for (const [slug, url] of Object.entries(links)) {
   <meta charset="UTF-8">
   <meta http-equiv="refresh" content="0;url=${url}">
   <link rel="canonical" href="${url}">
-  <title>Redirecting...</title>
+  <title>Redirecting to ${desc}</title>
   <script>window.location.replace(${JSON.stringify(url)});</script>
 </head>
 <body>

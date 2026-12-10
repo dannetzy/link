@@ -1,5 +1,12 @@
 {
-  "vpn": "https://links.fortinet.com/forticlient/win/vpnagent",
+  "vpn": {
+    "url": "https://links.fortinet.com/forticlient/win/vpnagent",
+    "desc": "Fortinet VPN Client for Windows"
+  },
+  "vpn-mac": {
+    "url": "https://links.fortinet.com/forticlient/mac/vpnagent",
+    "desc": "Fortinet VPN Client for Windows"
+  },
   "test": "https://danne.my.id",
   "test2": "https://danne.my.id/catur",
   "genshin": "https://enka.network/u/757577759/"
